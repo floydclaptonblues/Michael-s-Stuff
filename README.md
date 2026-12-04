@@ -4,6 +4,10 @@ A retro storefront for Michael's personal collection of games, consoles, coins, 
 
 The first implementation is a reviewable catalog preview. Payments, order placement, and live shipping quotes stay disabled until the seller's checkout and shipping details are configured.
 
+## Owner handoff
+
+Read [OWNER-HANDOFF.md](OWNER-HANDOFF.md) for owner instructions, photo behavior, inventory updates, ownership transfer, and continuation by your AI or developer.
+
 ## Run locally
 
 Requires Node.js 20 or later. No packages or installation are needed.
@@ -21,7 +25,7 @@ npm test
 
 ## Build and publish
 
-The storefront source is published on `main`. The current site is a non-transactional design demo: checkout and live payments are disabled. `npm run build` creates the static `dist/` folder to deploy to a storefront-compatible host. Google Fonts is the only external presentation dependency and has system-font fallbacks.
+The storefront source is published on `main`. The current site is a non-transactional design demo: checkout and live payments are disabled. `npm run build` creates the static `dist/` folder to deploy to a storefront-compatible host. Fonts are hosted locally. Reference covers use external image hosts, with original collection photos as fallbacks.
 
 The current project demo is published using GitHub Pages from `main` and `/ (root)`, with `.nojekyll` preserving static files. Add a preview domain under repository **Settings → Pages → Custom domain**. Before converting the demo into a live commercial storefront, move its hosting to a suitable provider: [GitHub Pages terms](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features#pages) exclude e-commerce hosting.
 

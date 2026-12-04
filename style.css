@@ -26,3 +26,4 @@ h1,h2,h3,h4,h5,h6,.brand b,.footer-brand{font-family:'DotGothic16',sans-serif}
 
 .product-photo.cover-art img{object-fit:contain;width:100%;height:100%;padding:8px;background:#100b20}.detail-image{object-fit:contain}
 
+.original-photo{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;background:#0e0a19;border-radius:8px}

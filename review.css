@@ -4,3 +4,5 @@
 @media print{body:has(dialog[open]){overflow:visible}dialog[open]{display:none!important}}
 
 .owner-price{display:flex;flex-direction:column;gap:8px;margin-top:18px;font-size:14px}.owner-price input{width:100%;min-width:0;background:#100b20;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:12px;font:inherit}.owner-price input:invalid{border-color:var(--pink)}.price-error{color:var(--pink);font-size:12px}.review-item .price-reference{font-size:12px;color:var(--muted)}
+
+#item-photos{width:min(960px,94vw);max-height:90vh;overflow:auto;padding:28px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px}#item-photos h2{padding-right:35px}#item-photos::backdrop{background:#000b}.reference-photo{display:block;width:100%;max-height:420px;object-fit:contain}

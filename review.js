@@ -13,8 +13,8 @@ function render(){
  $('results').textContent=`${filtered.length} matching items · All items are on this page. Downloads include all ${catalog.length} items.`;
  $('review-list').replaceChildren();
  for(const p of filtered){
-  const row=el('article');row.className='review-item';const link=el('a');link.href=p.image;link.target='_blank';link.rel='noopener';link.setAttribute('aria-label',`Open source photo for ${p.title}`);const img=el('img');img.src=p.cover?.url||(p.category==='Games'?'assets/cover-unavailable.svg':p.image);img.alt=`${p.title} — ${p.cover?'reference cover artwork':p.category==='Games'?'cover not yet matched':'collection photo'}`;img.addEventListener('error',()=>{img.src='assets/cover-unavailable.svg';},{once:true});img.loading='lazy';link.append(img);
-  const content=el('div');const photoLink=el('a','View actual collection photo ↗');photoLink.href=p.image;photoLink.target='_blank';photoLink.rel='noopener';content.append(photoLink,el('p',p.cover?'Reference artwork; edition may differ from the actual copy.':p.category==='Games'?'Cover not yet matched.':'Actual collection photo'));content.append(el('h2',p.title),el('p',`${p.platform} · ${p.region||''} · ${p.year||'Year unknown'} · ${p.category} · ID: ${p.id}`));
+  const row=el('article');row.className='review-item';const link=el('a');link.href=originalPhoto(p);link.onclick=event=>{event.preventDefault();showPhotos(p);};link.setAttribute('aria-label',`Open source photo for ${p.title}`);const img=el('img');img.src=p.cover?.url||p.image;img.alt=`${p.title} — ${p.cover?'reference cover artwork':'original collection photo'}`;img.addEventListener('error',()=>{img.src=p.image;img.alt=`Original collection photo for ${p.title}`;},{once:true});img.loading='lazy';link.append(img);
+  const content=el('div');const photoLink=el('a','View actual collection photo ↗');photoLink.href=originalPhoto(p);photoLink.onclick=event=>{event.preventDefault();showPhotos(p);};content.append(photoLink,el('p',p.cover?'Reference artwork; edition may differ from the actual copy.':'Actual collection photo'));content.append(el('h2',p.title),el('p',`${p.platform} · ${p.region||''} · ${p.year||'Year unknown'} · ${p.category} · ID: ${p.id}`));
   const field=el('fieldset');field.append(el('legend',`Destination for ${p.title} (${p.platform})`));
   for(const status of statuses.slice(1)){const label=el('label');label.className='choice';const radio=el('input');radio.type='radio';radio.name=p.id;radio.value=status;radio.checked=(choices[p.id]||'Unreviewed')===status;radio.addEventListener('change',()=>{choices[p.id]=status;save();updateLists();if($('decision').value){render();}else{$('counts').textContent=statuses.map(s=>`${s}: ${report().counts[s]}`).join(' · ');}});label.append(radio,el('span',status));field.append(label);}
   const undo=el('button','Undo choice');undo.className='undo-choice';undo.onclick=()=>{delete choices[p.id];save();render();};const priceLabel=el('label', 'Your price (USD)');priceLabel.className='owner-price';
@@ -44,3 +44,14 @@ function updateLists(){
 $('open-lists').onclick=()=>{updateLists();$('lists-dialog').showModal();};
 $('close-lists').onclick=()=>$('lists-dialog').close();
 
+function originalPhoto(p){return `assets/photos/${p.photo.replace('.jpg','.webp')}`;}
+function showPhotos(p){
+ $('item-photos-title').textContent=`${p.title} — ${p.platform}`;
+ const content=$('item-photos-content');content.replaceChildren();
+ content.append(el('h3','Original collection photo'),el('p','This is the supplied collection photo. Shared photos may show several items; this listing is for the named item.'));
+ const link=el('a');link.href=originalPhoto(p);link.target='_blank';link.rel='noopener';link.setAttribute('aria-label',`Open full-size original photo for ${p.title}`);
+ const photo=el('img');photo.className='original-photo';photo.src=originalPhoto(p);photo.alt=`Original collection photo for ${p.title}`;link.append(photo);content.append(link,el('p','Tap the photo to open it full-size.'));
+ if(p.cover){content.append(el('h3','Reference cover artwork'),el('p','Edition may differ from the actual copy. Use the original photo above to identify the item.'));const cover=el('img');cover.className='reference-photo';cover.src=p.cover.url;cover.alt=`Reference cover artwork for ${p.title}`;cover.addEventListener('error',()=>{cover.hidden=true;},{once:true});content.append(cover);}
+ $('item-photos').showModal();
+}
+ $('close-item-photos').onclick=()=>$('item-photos').close();
