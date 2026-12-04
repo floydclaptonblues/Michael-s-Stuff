@@ -1,5 +1,5 @@
 import {statuses,exportReview,importReview,markdownReview,parseOwnerPrice,formatOwnerPrice} from './review-core.mjs?v=owner-prices-1';
-const catalog=[...window.CATALOG].sort((a,b)=>a.title.localeCompare(b.title)||a.platform.localeCompare(b.platform));
+const catalog=window.CATALOG.map(p=>({...p,cover:window.COVER_ART?.[p.id]})).sort((a,b)=>a.title.localeCompare(b.title)||a.platform.localeCompare(b.platform));
 const $=id=>document.getElementById(id), key='michaels-stuff-owner-review-v1';let choices={},prices={};
 function report(){return exportReview(catalog,choices,undefined,prices);}
 function message(text){$('save-status').textContent=text;}
@@ -13,8 +13,8 @@ function render(){
  $('results').textContent=`${filtered.length} matching items · All items are on this page. Downloads include all ${catalog.length} items.`;
  $('review-list').replaceChildren();
  for(const p of filtered){
-  const row=el('article');row.className='review-item';const link=el('a');link.href=p.image;link.target='_blank';link.rel='noopener';link.setAttribute('aria-label',`Open source photo for ${p.title}`);const img=el('img');img.src=p.image;img.alt=`Source photo: ${p.title}`;img.loading='lazy';link.append(img);
-  const content=el('div');content.append(el('h2',p.title),el('p',`${p.platform} · ${p.region||''} · ${p.year||'Year unknown'} · ${p.category} · ID: ${p.id}`));
+  const row=el('article');row.className='review-item';const link=el('a');link.href=p.image;link.target='_blank';link.rel='noopener';link.setAttribute('aria-label',`Open source photo for ${p.title}`);const img=el('img');img.src=p.cover?.url||(p.category==='Games'?'assets/cover-unavailable.svg':p.image);img.alt=`${p.title} — ${p.cover?'reference cover artwork':p.category==='Games'?'cover not yet matched':'collection photo'}`;img.addEventListener('error',()=>{img.src='assets/cover-unavailable.svg';},{once:true});img.loading='lazy';link.append(img);
+  const content=el('div');const photoLink=el('a','View actual collection photo ↗');photoLink.href=p.image;photoLink.target='_blank';photoLink.rel='noopener';content.append(photoLink,el('p',p.cover?'Reference artwork; edition may differ from the actual copy.':p.category==='Games'?'Cover not yet matched.':'Actual collection photo'));content.append(el('h2',p.title),el('p',`${p.platform} · ${p.region||''} · ${p.year||'Year unknown'} · ${p.category} · ID: ${p.id}`));
   const field=el('fieldset');field.append(el('legend',`Destination for ${p.title} (${p.platform})`));
   for(const status of statuses.slice(1)){const label=el('label');label.className='choice';const radio=el('input');radio.type='radio';radio.name=p.id;radio.value=status;radio.checked=(choices[p.id]||'Unreviewed')===status;radio.addEventListener('change',()=>{choices[p.id]=status;save();updateLists();if($('decision').value){render();}else{$('counts').textContent=statuses.map(s=>`${s}: ${report().counts[s]}`).join(' · ');}});label.append(radio,el('span',status));field.append(label);}
   const undo=el('button','Undo choice');undo.className='undo-choice';undo.onclick=()=>{delete choices[p.id];save();render();};const priceLabel=el('label', 'Your price (USD)');priceLabel.className='owner-price';
@@ -43,3 +43,4 @@ function updateLists(){
 }
 $('open-lists').onclick=()=>{updateLists();$('lists-dialog').showModal();};
 $('close-lists').onclick=()=>$('lists-dialog').close();
+
